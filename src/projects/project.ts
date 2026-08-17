@@ -8,6 +8,15 @@ export interface Project {
 }
 export const projects: Project[] = [
   {
+    titulo: "RH Experience App",
+    categoria: "FullStack",
+    descripcion:
+      "Aplicación web para realizar reservaciones de tours de la empresa Grupo RH.",
+    demoLink: "https://app-rhexperience.gruporh.mx",
+    repoLink: "",
+    tecnologias: ["vue", "pinia", "vite", "tailwind", "php", "mysql"],
+  },
+  {
     titulo: "ERRE Recubrimientos",
     categoria: "Frontend",
     descripcion:
@@ -35,20 +44,28 @@ export const projects: Project[] = [
     tecnologias: ["astro", "vue", "tailwind", "gsap"],
   },
   {
-    titulo: "Sunriize",
-    categoria: "Frontend",
-    descripcion: "Landingpage para un fandom de Kpop.",
-    demoLink: "https://www.sunriize.mx/",
-    repoLink: "",
-    tecnologias: ["astro", "vue", "vercel", "tailwind"],
-  },
-  {
     titulo: "Gran Verona",
     categoria: "Frontend",
     descripcion: "Sitio web de un desarrollo inmobiliario en Yucatan.",
     demoLink: "https://granverona.mx/",
     repoLink: "",
     tecnologias: ["astro", "vue", "tailwind", "gsap"],
+  },
+  {
+    titulo: "RH EXPERIENCE",
+    categoria: "Frontend",
+    descripcion: "Sitio web de un tour realizado por Grupo RH.",
+    demoLink: "https://rhexperience.mx",
+    repoLink: "",
+    tecnologias: ["astro", "tailwind", "vue", "gsap"],
+  },
+  {
+    titulo: "Playa Clara",
+    categoria: "Frontend",
+    descripcion: "Sitio web de un desarrollo inmobiliario en Yucatan.",
+    demoLink: "https://playaclara.mx/",
+    repoLink: "",
+    tecnologias: ["astro", "vue", "tailwind"],
   },
   {
     titulo: "fake-store-vue.com",
@@ -97,23 +114,6 @@ export const projects: Project[] = [
       "Sitio web para una empresa de Yucatan, encargada de la venta de terrenos y propiedades.",
     demoLink: "https://corpesainmobiliaria.com/",
     tecnologias: ["html", "javascript", "css", "php", "mysql"],
-  },
-  {
-    titulo: "CarShop.com",
-    categoria: "Frontend",
-    descripcion:
-      "Web App para investigar sobre autos, sus detalles y agregarlos a tus autos favoritos",
-    demoLink: "https://devomar-carshop.netlify.app/",
-    repoLink: "https://github.com/Dev-socar/CarShop",
-    tecnologias: ["html", "css", "javascript", "netlify"],
-  },
-  {
-    titulo: "Inmobiliaria-Horizonte.com",
-    categoria: "Frontend",
-    descripcion:
-      "Sitio Web de una Inmobiliaria, cuenta con peticiones a una API usando JSON-Server, se agregan animaciones asi como librerias externas.",
-    repoLink: "https://github.com/Dev-socar/InmobiliariaHorizonte",
-    tecnologias: ["javascript", "html", "css", "netlify"],
   },
 ];
 
