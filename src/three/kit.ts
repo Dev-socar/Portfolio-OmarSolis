@@ -9,7 +9,8 @@ export const palette = {
   denim: 0x1b2657,
   skin: 0xdca57c,
   stubble: 0xb27d5b,
-  hair: 0x1c1a1a,
+  hair: 0x211c1b,
+  hairLight: 0x322a28,
   steel: 0x8d9b95,
 };
 

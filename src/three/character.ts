@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { createSuitTextures } from './art';
+import { createHair } from './hair';
+import { createHand } from './hand';
 import { palette, type Kit } from './kit';
 
 export type Pose = 'idle' | 'present';
@@ -62,12 +64,10 @@ export function createCharacter(kit: Kit) {
     shoulder.add(kit.mesh(new THREE.TorusGeometry(0.1, 0.0085, 8, 24), hem, [0, -0.208, 0], [Math.PI / 2, 0, 0]));
     const elbow = new THREE.Group();
     elbow.position.y = -0.22;
-    elbow.add(kit.cylinder(0.06, 0.05, 0.22, 8, palette.skin, [0, -0.09, 0]));
-    const hand = new THREE.Group();
-    hand.position.y = -0.24;
-    hand.add(kit.mesh(sphere(0.07, 1), palette.skin));
-    hand.add(kit.box([0.03, 0.07, 0.035], palette.skin, [-0.055 * side, -0.01, 0.045], [0.3, 0, 0.5 * side]));
-    elbow.add(hand);
+    elbow.add(kit.cylinder(0.06, 0.045, 0.22, 10, palette.skin, [0, -0.09, 0]));
+    const hand = createHand(kit, side);
+    hand.root.position.y = -0.215;
+    elbow.add(hand.root);
     shoulder.add(elbow);
     torso.add(shoulder);
     return { shoulder, elbow, hand };
@@ -115,20 +115,8 @@ export function createCharacter(kit: Kit) {
   glasses.add(kit.box([0.055, 0.012, 0.012], palette.ink, [0, 0.02, 0.012]));
   head.add(glasses);
 
-  // Cabello: casquete más mechones peinados hacia un lado.
-  const cap = kit.mesh(new THREE.SphereGeometry(0.352, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), palette.hair, [0, 0.03, -0.035], [-0.42, 0, 0]);
-  head.add(cap);
-  // [x, y, z, largo, giro lateral, inclinación]
-  const locks: [number, number, number, number, number, number][] = [
-    [-0.23, 0.22, 0.13, 0.2, -0.75, -0.25], [-0.13, 0.285, 0.17, 0.24, -0.35, -0.42],
-    [-0.01, 0.315, 0.18, 0.26, 0.1, -0.5], [0.115, 0.3, 0.17, 0.25, 0.5, -0.42], [0.225, 0.225, 0.13, 0.2, 0.95, -0.25],
-    [-0.15, 0.335, 0.0, 0.26, -0.3, -0.2], [0.0, 0.37, 0.01, 0.28, 0.15, -0.25], [0.15, 0.335, 0.0, 0.26, 0.5, -0.2],
-  ];
-  for (const [x, y, z, length, turn, tilt] of locks) {
-    const lock = kit.mesh(sphere(1, 0), palette.hair, [x, y, z], [tilt, turn, turn * -0.35]);
-    lock.scale.set(0.105, 0.075, length * 0.72);
-    head.add(lock);
-  }
+  const hair = createHair();
+  head.add(kit.mesh(hair.base, palette.hair), kit.mesh(hair.light, palette.hairLight));
 
   // Lágrimas: solo se ven cuando está triste.
   const tears = [-1, 1].map((side) => {
@@ -140,13 +128,13 @@ export function createCharacter(kit: Kit) {
   });
 
   // --- Animación -----------------------------------------------------------
-  // Un brazo se describe con cuatro ángulos; el izquierdo es el espejo del derecho.
+  // Un brazo se describe con cuatro ángulos, más el cierre (curl) y giro (turn) de la mano; el izquierdo es el espejo del derecho.
   const poses = {
-    rest: { z: 0.17, x: 0, bend: -0.25, inward: 0 },
-    present: { z: 1.25, x: -0.25, bend: -0.25, inward: 0.25 },
-    wave: { z: 2.15, x: -0.25, bend: -0.2, inward: 0.75 },
-    hips: { z: 0.85, x: 0.1, bend: -0.25, inward: -1.55 },
-    droop: { z: 0.06, x: -0.18, bend: -0.12, inward: 0 },
+    rest: { z: 0.17, x: 0, bend: -0.25, inward: 0, curl: 0.3, turn: -1.1 },
+    present: { z: 1.25, x: -0.25, bend: -0.25, inward: 0.25, curl: 0.08, turn: 0.45 },
+    wave: { z: 2.15, x: -0.25, bend: -0.2, inward: 0.75, curl: 0.02, turn: 0 },
+    hips: { z: 0.85, x: 0.1, bend: -0.25, inward: -1.55, curl: 0.75, turn: -1.1 },
+    droop: { z: 0.06, x: -0.18, bend: -0.12, inward: 0, curl: 0.2, turn: -1.2 },
   };
   const armR = { ...poses.rest };
   const armL = { ...poses.rest };
@@ -259,6 +247,8 @@ export function createCharacter(kit: Kit) {
     torso.scale.set(1 + breath * 0.006, 1, 1 + breath * 0.012);
     armRight.shoulder.rotation.set(armR.x, 0, armR.z);
     armRight.elbow.rotation.set(armR.bend, 0, armR.inward + Math.sin(time * 9) * 0.32 * waving);
+    armRight.hand.set(armR.curl, armR.turn);
+    armLeft.hand.set(armL.curl, armL.turn);
     armLeft.shoulder.rotation.set(armL.x + Math.sin(time * 0.9) * 0.04, 0, -armL.z);
     armLeft.elbow.rotation.set(armL.bend, 0, -armL.inward);
   }

@@ -124,11 +124,15 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
     ball: () => new THREE.Vector3(BALL.x + 0.52, BALL.r, BALL.z),
     greet: () => new THREE.Vector3(-0.585, 1.5, 0.55),
   };
+  // En vertical no hay aire junto a la cara: "Saludar" baja a un lado del pie y "Sobre mí" le hace sitio.
+  const tallAnchors: Record<string, THREE.Vector3 | undefined> = {
+    greet: new THREE.Vector3(-0.5, -0.14, 0.8),
+    omar: new THREE.Vector3(-0.5, 0.36, 0.7),
+  };
   const labels = [...host.querySelectorAll<HTMLElement>('[data-anchor]')].map((element) => ({
     element,
     position: anchors[element.dataset.anchor!](),
-    // En vertical no hay aire junto a la cara: la etiqueta baja a un lado del pie.
-    tall: element.dataset.anchor === 'greet' ? new THREE.Vector3(-0.5, -0.14, 0.8) : undefined,
+    tall: tallAnchors[element.dataset.anchor!],
   }));
   const projected = new THREE.Vector3();
   function placeLabels(width: number, height: number) {
@@ -136,7 +140,9 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
       projected.copy((camera.aspect < 1 && tall) || position).project(camera);
       const half = element.offsetWidth / 2 + 10;
       const x = THREE.MathUtils.clamp((projected.x * 0.5 + 0.5) * width, half, width - half);
-      element.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${((0.5 - projected.y * 0.5) * height).toFixed(1)}px)`;
+      const halfHeight = element.offsetHeight / 2 + 10;
+      const y = THREE.MathUtils.clamp((0.5 - projected.y * 0.5) * height, halfHeight, height - halfHeight);
+      element.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     }
   }
 
