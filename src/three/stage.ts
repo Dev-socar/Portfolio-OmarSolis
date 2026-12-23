@@ -20,8 +20,6 @@ interface Options {
   dark: boolean;
   reducedMotion: boolean;
   onLost: () => void;
-  /** Se tocó la zona sensible. Devuelve cuántos segundos sonará el audio. */
-  onTouch: () => number;
 }
 
 /** Cada encuadre declara qué caja debe caber; la distancia sale del aspecto del escenario. */
@@ -65,7 +63,7 @@ const themes = {
   dark: { wall: 0x142ea8, grassA: 0x1a38bd, grassB: 0x1733b0, sky: 0xb9c8ff, ground: 0x1a2766, hemi: 1.0, sun: 0.7, screen: 7, lamp: 9 },
 };
 
-export function createStage({ host, dark, reducedMotion, onLost, onTouch }: Options): StageHandle {
+export function createStage({ host, dark, reducedMotion, onLost }: Options): StageHandle {
   const canvas = host.querySelector('canvas')!;
   // Three r163+ solo admite WebGL2: si no existe, el constructor lanza y se muestra el respaldo.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -276,9 +274,7 @@ export function createStage({ host, dark, reducedMotion, onLost, onTouch }: Opti
   let sadUntil = 0;
   let forgive: ReturnType<typeof setTimeout> | undefined;
   const still = { still: reducedMotion, onUpdate: reducedMotion ? () => render(1) : undefined };
-  function poke(inSensitiveZone = false) {
-    // El audio arranca siempre; el gesto espera si aún está triste.
-    const hold = inSensitiveZone ? onTouch() : undefined;
+  function poke() {
     if (performance.now() < sadUntil) return;
     clearTimeout(forgive);
     pokes += 1;
@@ -289,9 +285,7 @@ export function createStage({ host, dark, reducedMotion, onLost, onTouch }: Opti
     } else {
       forgive = setTimeout(() => (pokes = 0), 6000);
     }
-    if (sad) omar.react('sad', still);
-    else if (hold) omar.react('shocked', { ...still, hold });
-    else omar.react('angry', still);
+    omar.react(sad ? 'sad' : 'angry', still);
   }
 
   const raycaster = new THREE.Raycaster();
@@ -301,16 +295,7 @@ export function createStage({ host, dark, reducedMotion, onLost, onTouch }: Opti
     cursor.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     raycaster.setFromCamera(cursor, camera);
     const [first] = raycaster.intersectObjects([omar.root, ball], true);
-    if (!first) return undefined;
-    if (first.object === omar.zone) return 'zone';
-    return first.object === ball ? 'ball' : 'omar';
-  }
-
-  // Con el mouse basta pasar por encima; reacciona al entrar, no en cada movimiento.
-  let inZone = false;
-  function touch() {
-    const hold = onTouch();
-    if (performance.now() >= sadUntil) omar.react('shocked', { ...still, hold });
+    return first && (first.object === ball ? 'ball' : 'omar');
   }
 
   function dispose() {
@@ -359,15 +344,11 @@ export function createStage({ host, dark, reducedMotion, onLost, onTouch }: Opti
 
   canvas.addEventListener('click', (event) => {
     const target = hit(event);
-    if (target === 'omar' || target === 'zone') poke(target === 'zone');
+    if (target === 'omar') poke();
     else if (target === 'ball') kick();
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    const target = hit(event);
-    canvas.style.cursor = target ? 'pointer' : '';
-    if (target === 'zone' && !inZone) touch();
-    inZone = target === 'zone';
+    if (event.pointerType === 'mouse') canvas.style.cursor = hit(event) ? 'pointer' : '';
   }, { signal, passive: true });
 
   setTheme(dark, true);

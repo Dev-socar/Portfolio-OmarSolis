@@ -1,4 +1,3 @@
-import { playTouch } from './voice';
 import { isDark, reducedMotion } from './env';
 import type { StageHandle, StageView } from '../three/stage';
 
@@ -19,7 +18,7 @@ function fallback() {
 
 async function load() {
   const { createStage } = await import('../three/stage');
-  handle = createStage({ host: host(), dark: isDark(), reducedMotion: reducedMotion(), onLost: fallback, onTouch: playTouch });
+  handle = createStage({ host: host(), dark: isDark(), reducedMotion: reducedMotion(), onLost: fallback });
   host().dataset.state = 'ready';
 }
 

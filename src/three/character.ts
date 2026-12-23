@@ -4,7 +4,7 @@ import { createSuitTextures } from './art';
 import { palette, type Kit } from './kit';
 
 export type Pose = 'idle' | 'present';
-export type Mood = 'angry' | 'sad' | 'shocked';
+export type Mood = 'angry' | 'sad';
 
 /** Omar en versión juguete low-poly: lentes redondos y playera de Spider-Man. */
 export function createCharacter(kit: Kit) {
@@ -93,17 +93,6 @@ export function createCharacter(kit: Kit) {
   // La boca se centra en su origen: escalarla en Y la lleva de sonrisa a puchero.
   const mouth = kit.mesh(new THREE.TorusGeometry(0.075, 0.011, 6, 16, Math.PI * 0.7).rotateZ(Math.PI * 1.15).center(), palette.ink, [0, -0.142, 0.303], [0.3, 0, 0]);
   head.add(mouth);
-  // Boca abierta de sorpresa (:o). Sustituye a la otra mientras dura el susto.
-  const gasp = new THREE.Group();
-  gasp.position.set(0, -0.158, 0.288);
-  gasp.rotation.x = 0.35;
-  const throat = kit.mesh(new THREE.SphereGeometry(0.05, 20, 14), 0x3a0d14);
-  throat.scale.set(0.86, 1.12, 0.45);
-  const lips = kit.mesh(new THREE.TorusGeometry(0.047, 0.011, 8, 26), palette.ink, [0, 0, 0.012]);
-  lips.scale.set(0.9, 1.15, 1);
-  gasp.add(throat, lips);
-  gasp.visible = false;
-  head.add(gasp);
   const brows: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
     head.add(kit.mesh(sphere(0.065, 1), palette.skin, [0.325 * side, -0.02, 0]));
@@ -157,12 +146,11 @@ export function createCharacter(kit: Kit) {
     present: { z: 1.25, x: -0.25, bend: -0.25, inward: 0.25 },
     wave: { z: 2.15, x: -0.25, bend: -0.2, inward: 0.75 },
     hips: { z: 0.85, x: 0.1, bend: -0.25, inward: -1.55 },
-    startled: { z: 0.7, x: -0.45, bend: -1.55, inward: 0.15 },
     droop: { z: 0.06, x: -0.18, bend: -0.12, inward: 0 },
   };
   const armR = { ...poses.rest };
   const armL = { ...poses.rest };
-  const state = { waving: 0, anger: 0, sadness: 0, shock: 0, hop: 0 };
+  const state = { waving: 0, anger: 0, sadness: 0, hop: 0 };
   const look = { x: 0, y: 0 };
   const skin = kit.material(palette.skin);
   const calm = new THREE.Color(palette.skin);
@@ -177,7 +165,7 @@ export function createCharacter(kit: Kit) {
     return timeline
       .to(armR, { ...homePose(), duration, ease: 'power3.inOut' }, at)
       .to(armL, { ...poses.rest, duration, ease: 'power3.inOut' }, '<')
-      .to(state, { waving: 0, anger: 0, sadness: 0, shock: 0, hop: 0, duration: duration * 0.7, ease: 'power2.inOut' }, '<');
+      .to(state, { waving: 0, anger: 0, sadness: 0, hop: 0, duration: duration * 0.7, ease: 'power2.inOut' }, '<');
   }
 
   function start(onUpdate?: () => void) {
@@ -195,7 +183,7 @@ export function createCharacter(kit: Kit) {
   function wave(still = false, onUpdate?: () => void) {
     const t = still ? 0.01 : 1;
     const timeline = start(onUpdate)
-      .to(state, { anger: 0, sadness: 0, shock: 0, hop: 0, duration: 0.3 * t }, 0)
+      .to(state, { anger: 0, sadness: 0, hop: 0, duration: 0.3 * t }, 0)
       .to(armL, { ...poses.rest, duration: 0.5 * t }, 0)
       .to(armR, { ...poses.wave, duration: 0.7 * t, ease: 'back.out(1.4)' }, 0)
       .to(state, { waving: 1, duration: 0.5 * t }, 0);
@@ -203,22 +191,20 @@ export function createCharacter(kit: Kit) {
   }
 
   const moods = {
-    angry: { state: { anger: 1, sadness: 0, shock: 0 }, arms: poses.hips, enter: 0.3, ease: 'back.out(1.6)', hold: 1.9 },
-    sad: { state: { anger: 0, sadness: 1, shock: 0 }, arms: poses.droop, enter: 0.8, ease: 'power2.inOut', hold: 3.6 },
-    shocked: { state: { anger: 0, sadness: 0, shock: 1 }, arms: poses.startled, enter: 0.18, ease: 'back.out(2)', hold: 2.6 },
+    angry: { state: { anger: 1, sadness: 0 }, arms: poses.hips, enter: 0.3, ease: 'back.out(1.6)', hold: 1.9 },
+    sad: { state: { anger: 0, sadness: 1 }, arms: poses.droop, enter: 0.8, ease: 'power2.inOut', hold: 3.6 },
   };
 
-  /** hold: segundos que sostiene el gesto; por omisión, el de cada ánimo. */
-  function react(mood: Mood, { still = false, hold = moods[mood].hold, onUpdate }: { still?: boolean; hold?: number; onUpdate?: () => void } = {}) {
+  function react(mood: Mood, { still = false, onUpdate }: { still?: boolean; onUpdate?: () => void } = {}) {
     const t = still ? 0.01 : 1;
-    const { state: face, arms, enter, ease } = moods[mood];
+    const { state: face, arms, enter, ease, hold } = moods[mood];
     const timeline = start(onUpdate)
       .to(state, { waving: 0, ...face, duration: enter * 0.8 * t, ease: 'power2.out' }, 0)
       .to([armR, armL], { ...arms, duration: enter * 1.2 * t, ease }, 0);
-    if (mood !== 'sad' && !still) {
+    if (mood === 'angry' && !still) {
       timeline.to(state, { hop: 1, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
     }
-    settle(timeline, (mood === 'shocked' ? 0.5 : 0.9) * t, `+=${hold}`);
+    settle(timeline, 0.9 * t, `+=${hold}`);
   }
 
   function kick() {
@@ -233,7 +219,7 @@ export function createCharacter(kit: Kit) {
 
   /** targetX/targetY: hacia dónde mira, en radianes. */
   function update(time: number, delta: number, targetX: number, targetY: number) {
-    const { anger, sadness, shock, hop, waving } = state;
+    const { anger, sadness, hop, waving } = state;
     const ease = 1 - Math.exp(-delta * 6);
     look.x += (targetX - look.x) * ease;
     look.y += (targetY - look.y) * ease;
@@ -241,7 +227,7 @@ export function createCharacter(kit: Kit) {
     // Molesto niega con la cabeza; triste la baja y deja de seguir el puntero.
     const focus = 1 - sadness * 0.75;
     neck.rotation.set(
-      look.y * 0.8 * focus + sadness * 0.34 + anger * 0.08 - shock * 0.07,
+      look.y * 0.8 * focus + sadness * 0.34 + anger * 0.08,
       look.x * 0.8 * focus + Math.sin(time * 15) * 0.13 * anger,
       Math.sin(time * 0.7) * 0.025 + sadness * 0.07,
     );
@@ -252,18 +238,14 @@ export function createCharacter(kit: Kit) {
     brows.forEach((brow, i) => {
       const side = i ? 1 : -1;
       brow.rotation.z = side * (-0.06 + anger * 0.5 - sadness * 0.46);
-      brow.position.y = 0.15 - anger * 0.028 + sadness * 0.012 + shock * 0.04;
+      brow.position.y = 0.15 - anger * 0.028 + sadness * 0.012;
     });
     mouth.scale.set(1 - anger * 0.25, 1 - anger * 1.55 - sadness * 1.9, 1);
-    mouth.visible = shock < 0.4;
-    gasp.visible = !mouth.visible;
-    gasp.scale.setScalar(shock * (1 + Math.sin(time * 11) * 0.05));
     skin.color.lerpColors(calm, flushed, anger * 0.42);
     for (const [i, eye] of eyes.entries()) {
       eye.position.x = (i ? 0.125 : -0.125) + look.x * 0.022 * focus;
       eye.position.y = 0.02 - look.y * 0.03 * focus - sadness * 0.014;
-      eye.scale.x = 1 + shock * 0.35;
-      eye.scale.y = time % 4.2 > 4.08 && shock < 0.4 ? 0.12 : 1 - anger * 0.35 - sadness * 0.3 + shock * 0.35;
+      eye.scale.y = time % 4.2 > 4.08 ? 0.12 : 1 - anger * 0.35 - sadness * 0.3;
     }
     tears.forEach((tear, i) => {
       const fall = (time * 0.55 + i * 0.45) % 1;
@@ -281,15 +263,9 @@ export function createCharacter(kit: Kit) {
     armLeft.elbow.rotation.set(armL.bend, 0, -armL.inward);
   }
 
-  // Zona sensible: no se dibuja, pero el raycaster sí la detecta.
-  const zone = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.17, 0.15), skin);
-  zone.position.set(0, 0.505, 0.06);
-  zone.visible = false;
-  root.add(zone);
-
   update(0, 1, 0, 0);
   return {
-    root, head, zone, setPose, wave, react, kick, update,
+    root, head, setPose, wave, react, kick, update,
     dispose() {
       tween?.kill();
       gsap.killTweensOf([state, armR, armL, right.hip.rotation, right.knee.rotation, left.hip.rotation]);
