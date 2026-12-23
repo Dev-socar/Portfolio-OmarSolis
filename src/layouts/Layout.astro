@@ -26,11 +26,11 @@ const metaKeywords =
   "Desarrollador web, frontend, Mérida, Yucatán, portfolio, proyectos, Omar Solís";
 
 const site = Astro.site ?? "https://omarsolisdev.com";
-const canonical = `${site}${Astro.url.pathname}`;
+const canonical = new URL(Astro.url.pathname, site).href;
 const ogTitle = title;
 const ogDescription = metaDescription;
 const ogUrl = canonical;
-const ogImage = image ?? `${site}/omarLogo.jpeg`;
+const ogImage = new URL(image ?? "/omarLogo.jpeg", site).href;
 
 // Schema.org structured data
 const schema = {
@@ -101,9 +101,7 @@ const keywords = metaKeywords;
     <ClientRouter />
 
     <!-- Schema.org JSON‑LD -->
-    <script type="application/ld+json" is:inline>
-  {JSON.stringify(schema)}
-</script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
 
 <script type="text/javascript"
         src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
