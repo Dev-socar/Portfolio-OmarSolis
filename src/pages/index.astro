@@ -1,340 +1,108 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import SocialPill from "../components/SocialPill.astro";
-import LinkedInIcon from "../components/icons/LinkedIn.astro";
-import DownloadIcon from "../components/icons/Download.astro";
-import EmailIcon from "@src/components/icons/Email.astro";
-import Codigo from "../components/icons/Codigo.astro";
-import TimeLine from "@src/components/cv/TimeLine.astro";
-import ProjectsList from "@src/components/ProjectsList.astro";
-import { projects } from "@src/projects/project";
-const lastProjects = projects.slice(0, 6);
+import Layout from '@src/layouts/Layout.astro';
+import Shot from '@src/components/Shot.astro';
+import ContactForm from '@src/components/ContactForm.astro';
+import { featuredSlugs, getProject, projects } from '@src/data/projects';
+import { education, experience, profile } from '@src/data/profile';
+
+const featured = featuredSlugs.map(getProject);
 ---
 
 <Layout
-  title="Omar Solís | Desarrollador Web Frontend en Mérida"
-  description="Portafolio de Omar Solís, desarrollador web frontend en Mérida, Yucatán. Proyectos, CV y contacto."
-  keywords="portfolio, desarrollo web, frontend, Mérida, Yucatán, Omar Solís"
+  title="Omar Solís | Desarrollador web en Mérida, Yucatán"
+  description="Portafolio de Omar Solís, desarrollador web en Mérida, Yucatán. Sitios y aplicaciones con Astro, Vue y PHP: proyectos, experiencia y contacto."
+  namespace="home"
+  stage="home"
 >
-  <section>
-    <div
-      class="w-full flex flex-col gap-5 md:flex-row md:items-center md:gap-16 mb-10"
-    >
-      <div class="leading-9">
-        <h1 class="text-center md:text-left text-4xl font-bold mb-4">
-          Hola 👋, Soy Omar!
-        </h1>
-        <div>
-          <nav class="flex gap-2 my-5 text-base flex-col md:flex-row">
-            <SocialPill href="https://www.linkedin.com/in/omar-fernando-solis/">
-              <LinkedInIcon class="size-6" />
-              LinkedIn
-            </SocialPill>
-            <SocialPill
-              href="CV_OmarSolisCarvajal.pdf"
-              download="CV_OmarSolisCarvajal.pdf"
-            >
-              <DownloadIcon class="size-6" />
-              CV
-            </SocialPill>
-            <SocialPill href="mailto:omarsolisdev@gmail.com">
-              <EmailIcon class="size-6" />
-              omarsolisdev@gmail.com
-            </SocialPill>
-          </nav>
-        </div>
-        <div>
-          <div class="text-lg space-y-2">
-            <p>
-              +3 años de experiencia. <span
-                class="text-blue-400 dark:text-orange-200"
-                >Desarrollador Web</span
-              > de Mérida, Yucatán 🇲🇽. Me encanta compartir mi conocimiento en mis
-              canales de
-              <a
-                class="text-blue-500 dark:text-orange-500 hover:underline transition"
-                href="https://www.tiktok.com/@omar_solis_dev"
-                target="_blank">Tiktok</a
-              > y
-              <a
-                class="text-orange-500 dark:text-blue-500 hover:underline transition"
-                href="https://www.youtube.com/@AmantesDelCodigo"
-                target="_blank">Youtube</a
-              > llamados <span class="font-semibold">Amantes del Código.</span>
-            </p>
+  <div class="stage-copy">
+    <h1 class="hero-title display">
+      <span data-line><span>Hola,</span></span>
+      <span data-line><span>soy Omar.</span></span>
+    </h1>
+    <p class="hero-lead mt-4 max-w-[24ch] text-lg font-medium leading-snug sm:text-xl lg:mt-6 lg:text-2xl">
+      Desarrollo sitios y aplicaciones web desde Mérida, Yucatán.
+    </p>
+    <ul class="mt-auto hidden gap-4 lg:flex" aria-label="Proyectos destacados">
+      {featured.map((project) => (
+        <li>
+          <a class="tile" href={`/proyectos/${project.slug}/`}>
+            <img src={project.screenshots![0].src} alt="" width="1440" height="900" />
+            <span class="data mt-2 block text-[.9375rem] leading-tight">{project.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <section class="wrap pt-24 lg:pt-36" aria-labelledby="destacados">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <h2 id="destacados" class="title text-4xl sm:text-5xl lg:text-6xl">Tres proyectos para empezar</h2>
+      <a href="/proyectos/" class="link py-2 text-lg font-medium">Ver los {projects.length} proyectos</a>
+    </div>
+
+    <div class="mt-12 grid gap-20 lg:mt-20 lg:gap-32">
+      {featured.map((project) => (
+        <article class="grid gap-6 lg:grid-cols-12 lg:gap-10">
+          <a href={`/proyectos/${project.slug}/`} class="relative block pb-[9%] pr-[7%] lg:col-span-8" tabindex="-1" aria-hidden="true">
+            <Shot shot={project.screenshots![0]} />
+            <Shot shot={project.screenshots![1]} class="absolute bottom-0 right-0 w-[19%]" />
+          </a>
+          <div class="lg:col-span-4 lg:pt-2">
+            <h3 class="title text-3xl lg:text-4xl">
+              <a href={`/proyectos/${project.slug}/`} class="hover:underline hover:decoration-2 hover:underline-offset-4">{project.title}</a>
+            </h3>
+            <p class="mt-4 max-w-[42ch] text-lg leading-relaxed">{project.summary}</p>
+            <p class="data mt-5 max-w-[40ch] text-mute">{project.role}, {project.year}. {project.stack.join(', ')}.</p>
           </div>
-        </div>
-      </div>
-      <div class="flex justify-center">
-        <img
-          src="/omarLogo.jpeg"
-          alt="Omar Solis"
-          loading="eager"
-          class="rounded-3xl rotate-3 mx-4 md:mx-0"
-          width="300"
-          height="300"
-          decoding="async"
-        />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap pt-28 lg:pt-44" aria-labelledby="experiencia">
+    <h2 id="experiencia" class="title text-4xl sm:text-5xl lg:text-6xl">Más de 3 años de experiencia</h2>
+    <ol class="mt-10 lg:mt-14">
+      {experience.map((job) => (
+        <li class="grid gap-2 border-t border-rule py-7 lg:grid-cols-12 lg:gap-10">
+          <p class="data text-mute lg:col-span-3 lg:pt-1">{job.period}</p>
+          <div class="lg:col-span-4">
+            <h3 class="title text-xl lg:text-2xl">{job.company}</h3>
+            <p class="mt-1">{job.role}</p>
+          </div>
+          <p class="max-w-[60ch] leading-relaxed lg:col-span-5">{job.description}</p>
+        </li>
+      ))}
+      {education.map((item) => (
+        <li class="grid gap-2 border-t border-rule py-7 lg:grid-cols-12 lg:gap-10">
+          <p class="data text-mute lg:col-span-3 lg:pt-1">{item.period}</p>
+          <h3 class="title text-xl lg:col-span-4 lg:text-2xl">{item.title}</h3>
+          <p class="max-w-[60ch] leading-relaxed lg:col-span-5">{item.place}</p>
+        </li>
+      ))}
+    </ol>
+    <a href={profile.cv} download data-barba-prevent class="link mt-4 inline-block py-2 text-lg font-medium">Descargar CV en PDF</a>
+  </section>
+
+  <section class="mx-[var(--gutter)] mt-28 rounded-[1.25rem] bg-card px-5 lg:px-[calc(var(--gutter)*.6)] py-14 text-[rgb(10_16_46)] lg:mt-44 lg:py-24" aria-labelledby="amantes">
+    <div class="mx-auto grid max-w-[96rem] gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <h2 id="amantes" class="display text-[clamp(2.5rem,6.6vw,6.5rem)] lg:col-span-8">Amantes del Código</h2>
+      <div class="lg:col-span-4">
+        <p class="max-w-[40ch] text-lg leading-relaxed">Es el canal donde comparto lo que aprendo sobre desarrollo web, en YouTube y en TikTok.</p>
+        <p class="mt-4 flex gap-6 text-lg font-semibold">
+          <a class="py-2 underline decoration-2 underline-offset-4 hover:no-underline" href={profile.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a class="py-2 underline decoration-2 underline-offset-4 hover:no-underline" href={profile.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
+        </p>
       </div>
     </div>
-    <section>
-      <h2 class="text-4xl font-bold mb-6">Mi Formación</h2>
-      <TimeLine />
-    </section>
-    <main>
-      <div
-        class="flex flex-col items-start gap-0 md:justify-between md:flex-row md:items-center md:gap-2 mb-10"
-      >
-        <div class="text-lg font-bold flex items-center gap-2 md:mb-2">
-          <h2 class="text-4xl">Mis Proyectos Recientes</h2>
-        </div>
-        <a
-          href="/proyectos/"
-          class="text-base text-center inline-block py-2 underline dark:prose-invert"
-          >Todos los proyectos »
-        </a>
-      </div>
-      <ProjectsList proyectos={lastProjects} />
-    </main>
-
-    <section data-aos="fade-up" data-aos-duration="1000">
-      <h2 class="text-4xl font-bold">Contáctame</h2>
-      <p>¿Tienes un proyecto en mente? ¡Hablemos!</p>
-      <form id="formEmail" class="w-full  mx-auto">
-        <div class="flex flex-col gap-5 mt-6 w-full">
-          <!-- Nombre -->
-          <div class="flex flex-col gap-2">
-            <label
-              for="name"
-              class="text-sm font-medium text-white flex items-center gap-1"
-            >
-              Tu nombre
-              <span class="text-red-400">*</span>
-            </label>
-
-            <div class="relative group">
-              <input
-                type="text"
-                placeholder="Ej. Omar Solís"
-                name="name"
-                id="name"
-                required
-                class="peer border border-white/20 bg-white/5 backdrop-blur-md rounded-xl px-4 py-3 outline-none transition-all duration-300 focus:border-red-400 focus:ring-4 focus:ring-red-400/20 w-full text-white placeholder:text-white/50 hover:border-white/40"
-              />
-
-              <span
-                class="absolute left-0 -bottom-5 text-xs text-red-400 opacity-0 peer-invalid:opacity-100 peer-placeholder-shown:opacity-0 transition"
-              >
-                Este campo es obligatorio
-              </span>
-            </div>
-          </div>
-
-          <!-- Email -->
-          <div class="flex flex-col gap-2">
-            <label
-              for="email"
-              class="text-sm font-medium text-white flex items-center gap-1"
-            >
-              Tu correo electrónico
-              <span class="text-red-400">*</span>
-            </label>
-
-            <div class="relative">
-              <input
-                type="email"
-                name="email"
-                id="email"
-                required
-                placeholder="correo@ejemplo.com"
-                class="peer border border-white/20 bg-white/5 backdrop-blur-md rounded-xl px-4 py-3 outline-none transition-all duration-300 focus:border-red-400 focus:ring-4 focus:ring-red-400/20 w-full text-white placeholder:text-white/50 hover:border-white/40"
-              />
-
-              <span
-                class="absolute left-0 -bottom-5 text-xs text-red-400 opacity-0 peer-invalid:opacity-100 peer-placeholder-shown:opacity-0 transition"
-              >
-                Ingresa un correo válido
-              </span>
-            </div>
-          </div>
-
-          <!-- Teléfono -->
-          <div class="flex flex-col gap-2">
-            <label for="phone" class="text-sm font-medium text-white">
-              Tu número de teléfono
-            </label>
-
-            <input
-              type="tel"
-              name="phone"
-              id="phone"
-              placeholder="+52 999 123 4567"
-              class="border border-white/20 bg-white/5 backdrop-blur-md rounded-xl px-4 py-3 outline-none transition-all duration-300 focus:border-red-400 focus:ring-4 focus:ring-red-400/20 w-full text-white placeholder:text-white/50 hover:border-white/40"
-            />
-          </div>
-
-          <!-- Servicios -->
-          <div class="flex flex-col gap-2">
-            <label
-              for="services"
-              class="text-sm font-medium text-white flex items-center gap-1"
-            >
-              Servicio de interés
-              <span class="text-red-400">*</span>
-            </label>
-
-            <div class="relative">
-              <select
-                name="services"
-                id="services"
-                required
-                class="peer border border-white/20 bg-[#111] rounded-xl px-4 py-3 outline-none transition-all duration-300 focus:border-red-400 focus:ring-4 focus:ring-red-400/20 w-full text-white hover:border-white/40 appearance-none"
-              >
-                <option value="">Selecciona un servicio</option>
-                <option value="landing page">Landing Page</option>
-                <option value="sitio web">Sitio web</option>
-                <option value="aplicacion web"
-                  >Desarrollo de Aplicaciones Web</option
-                >
-              </select>
-
-              <!-- Flecha -->
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60 pointer-events-none"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 9l-7 7-7-7"></path>
-              </svg>
-
-              <span
-                class="absolute left-0 -bottom-5 text-xs text-red-400 opacity-0 peer-invalid:opacity-100 transition"
-              >
-                Selecciona una opción
-              </span>
-            </div>
-          </div>
-
-          <!-- Mensaje -->
-          <div class="flex flex-col gap-2">
-            <label
-              for="message"
-              class="text-sm font-medium text-white flex items-center gap-1"
-            >
-              Cuéntame más de tu idea
-              <span class="text-red-400">*</span>
-            </label>
-
-            <div class="relative">
-              <textarea
-                name="message"
-                id="message"
-                required
-                placeholder="Describe tu proyecto..."
-                class="peer border border-white/20 bg-white/5 backdrop-blur-md rounded-2xl px-4 py-3 h-36 resize-none outline-none transition-all duration-300 focus:border-red-400 focus:ring-4 focus:ring-red-400/20 w-full text-white placeholder:text-white/50 hover:border-white/40"
-              ></textarea>
-
-              <span
-                class="absolute left-0 -bottom-5 text-xs text-red-400 opacity-0 peer-invalid:opacity-100 peer-placeholder-shown:opacity-0 transition"
-              >
-                Este campo es obligatorio
-              </span>
-            </div>
-          </div>
-
-          <!-- Botón -->
-          <button
-            type="submit"
-            class="mt-4 bg-white text-black font-medium rounded-xl px-6 py-3 transition-all duration-300 hover:bg-transparent hover:text-white border border-white hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-white/10"
-          >
-            Enviar Mensaje
-          </button>
-        </div>
-      </form>
-    </section>
   </section>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
 
-  <script defer>
-    const form = document.getElementById("formEmail");
-
-    form?.addEventListener("submit", sendEmail);
-
-    function sendEmail(e) {
-      e.preventDefault();
-      const nameInput = document.getElementById("name");
-      const emailInput = document.getElementById("email");
-      const phoneInput = document.getElementById("phone");
-      const servicesInput = document.getElementById("services");
-      const messageInput = document.getElementById("message");
-
-      let params = {
-        name: nameInput.value,
-        email: emailInput.value,
-        phone: phoneInput.value,
-        services: servicesInput.value,
-        message: messageInput.value,
-      };
-
-      emailjs
-        .send("service_w6go0rb", "template_bvkb7fl", params)
-        .then(function () {
-          Swal.fire({
-            icon: "success",
-            title: "¡Mensaje enviado!",
-            text: "Gracias por contactarme, te responderé lo antes posible.",
-          });
-          form.reset();
-        })
-        .catch(function () {
-          Swal.fire({
-            icon: "error",
-            title: "Error",
-            text: "Error al enviar el mensaje, intenta de nuevo.",
-          });
-        });
-    }
-  </script>
-  <style>
-    section,
-    main {
-      margin: auto;
-      padding: 1rem;
-      width: 1000px;
-      max-width: calc(100%);
-      font-size: 20px;
-      line-height: 1.6;
-    }
-
-    @keyframes shake {
-      0%,
-      100% {
-        transform: translateX(0);
-      }
-      20% {
-        transform: translateX(-4px);
-      }
-      40% {
-        transform: translateX(4px);
-      }
-      60% {
-        transform: translateX(-4px);
-      }
-      80% {
-        transform: translateX(4px);
-      }
-    }
-
-    input:invalid:focus,
-    textarea:invalid:focus,
-    select:invalid:focus {
-      animation: shake 0.3s ease-in-out;
-    }
-  </style>
+  <section id="contacto" tabindex="-1" class="wrap grid gap-10 pt-28 lg:grid-cols-12 lg:pt-44" aria-labelledby="contacto-titulo">
+    <div class="lg:col-span-5">
+      <h2 id="contacto-titulo" class="title text-4xl sm:text-5xl lg:text-6xl">¿Tienes un proyecto en mente?</h2>
+      <p class="mt-5 text-lg leading-relaxed">
+        Escríbeme por aquí o directo a <a class="link font-medium" href={`mailto:${profile.email}`}>{profile.email}</a>.
+      </p>
+    </div>
+    <div class="lg:col-span-6 lg:col-start-7"><ContactForm /></div>
+  </section>
 </Layout>

@@ -1,0 +1,26 @@
+---
+import Layout from '@src/layouts/Layout.astro';
+import ProjectArticle from '@src/components/ProjectArticle.astro';
+import { getProject, projects, type ProjectItem } from '@src/data/projects';
+
+export const getStaticPaths = () => projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+
+interface Props { project: ProjectItem }
+const { project } = Astro.props;
+const next = getProject(project.nextSlug);
+const cover = project.hasPreview ? project.screenshots?.[0] : undefined;
+---
+
+<Layout
+  title={`${project.title} | Omar Solís`}
+  description={project.summary}
+  namespace="project"
+  image={cover && { src: cover.src, width: 1440, height: 900, alt: cover.alt }}
+>
+  <ProjectArticle project={project} />
+
+  <!-- Alternativa para teclado y lectores de pantalla: solo se ve al recibir foco. -->
+  <a class="sr-only focus:not-sr-only focus:absolute focus:left-6 focus:z-10 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper" href={`/proyectos/${next.slug}/`} data-next-link>Ir a {next.title}</a>
+  <!-- Aire para terminar de leer. Al agotarlo, src/app/views.ts pasa a la ficha siguiente. -->
+  <div class="h-[28vh]" data-runway aria-hidden="true"></div>
+</Layout>

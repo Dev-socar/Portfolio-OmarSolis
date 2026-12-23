@@ -1,0 +1,34 @@
+---
+import Layout from '@src/layouts/Layout.astro';
+import { projects } from '@src/data/projects';
+---
+
+<Layout
+  title="Proyectos | Omar Solís"
+  description="Todos los proyectos de Omar Solís: sitios inmobiliarios, reservaciones, tiendas en línea y sistemas de administración, para clientes y personales."
+  namespace="projects"
+  stage="projects"
+>
+  <div class="stage-copy justify-end">
+    <h1 class="display text-[clamp(2.75rem,5.5vw,6rem)]"><span data-line><span>Proyectos</span></span></h1>
+  </div>
+
+  <section class="wrap pt-14 lg:pt-20" aria-label="Lista de proyectos">
+    <p class="max-w-[52ch] text-lg leading-relaxed lg:text-xl">
+      {projects.length} proyectos, entre trabajos para clientes y prácticas personales. Cada uno tiene su ficha técnica.
+    </p>
+    <ul class="row-list mt-10 border-b border-rule lg:mt-14" data-list>
+      {projects.map((project) => (
+        <li>
+          <a class="row" href={`/proyectos/${project.slug}/`} data-row data-preview={project.hasPreview ? project.screenshots![0].src : undefined}>
+            <span class="row-title title text-2xl sm:text-3xl lg:text-4xl">{project.title}</span>
+            <span class="data order-last col-span-2 text-mute lg:order-none lg:col-span-1">{project.stack.join(', ')}</span>
+            <span class="data hidden lg:block">{project.role}</span>
+            <span class="data text-right">{project.year}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="float shot" data-float aria-hidden="true"><img src={projects[0].screenshots![0].src} alt="" width="1440" height="900" loading="lazy" /></div>
+  </section>
+</Layout>

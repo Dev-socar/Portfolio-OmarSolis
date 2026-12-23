@@ -1,23 +1,22 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
-  darkMode: "selector",
-  content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   darkMode: "class",
+  content: ["./src/**/*.{astro,html,js,ts,md,mdx}"],
   theme: {
-    container: {
-      center: true,
-      padding: "1rem",
-      screens: {
-        xl: "1024px",
-      },
-    },
     extend: {
-      typography: {
-        DEFAULT: {
-          css: {
-            maxWidth: "100%",
-          },
-        },
+      colors: {
+        paper: token("paper"),
+        ink: token("ink"),
+        mute: token("mute"),
+        rule: token("rule"),
+        chalk: token("chalk"),
+        pitch: token("pitch"),
+        card: token("card"),
+      },
+      fontFamily: {
+        sans: ['"Archivo Variable"', "system-ui", "sans-serif"],
       },
     },
   },

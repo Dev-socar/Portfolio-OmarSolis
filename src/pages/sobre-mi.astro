@@ -1,94 +1,58 @@
 ---
-import Pill from "@src/components/Pill.astro";
-import Layout from "../layouts/Layout.astro";
-import Certificado from "@src/components/Certificado.astro";
-import {certificaciones, tecnologias, habilidades} from "@src/information/data"
-
+import Layout from '@src/layouts/Layout.astro';
+import { certificates, profile, softSkills, technologies } from '@src/data/profile';
 ---
 
 <Layout
-  title="Omar Solís | Sobre Mi"
-  description="Conoce más sobre Omar Solís: su experiencia, habilidades, tecnologías y certificaciones como desarrollador frontend en Mérida."
-  keywords="sobre mí, Omar Solís, desarrollador frontend, Mérida, habilidades, tecnologías"
+  title="Sobre mí | Omar Solís"
+  description="Omar Solís es desarrollador web en Mérida, Yucatán, egresado de la UADY y creador de Amantes del Código. Conoce sus tecnologías, habilidades y certificados."
+  namespace="about"
+  stage="about"
 >
+  <div class="stage-copy justify-end">
+    <h1 class="display text-[clamp(2.75rem,6.6vw,6.5rem)]"><span data-line><span>Sobre mí</span></span></h1>
+  </div>
 
-  <section>
-    <div class="w-full flex flex-col gap-5 md:flex-row md:items-center md:gap-16 mb-10">
-      <div class="leading-9">
-        <h1 class="text-zinc-900 dark:text-white text-center md:text-left text-4xl font-bold mb-4">
-          Un Poco Sobre Mi!
-        </h1>
-        <div>
-          <div class="space-y-2">
-            <p class="text-zinc-900 dark:text-white text-lg">
-              Tengo 26 años y actualmente resido en Mérida, Yucatán. Mi pasión es el desarrollo web, especialmente en el área de 
-              <span class="text-orange-600 dark:text-blue-500 font-semibold">
-                Frontend
-              </span>.
-            </p>
-            <p class="text-zinc-900 dark:text-white text-lg">Me caracterizo por mi habilidad para trabajar en equipo y comunicarme de manera clara y efectiva. Soy una persona curiosa, siempre en busca de nuevos conocimientos, y disfruto mucho del aprendizaje autodidacta. Además, me encanta enseñar y guiar a otras personas, compartiendo lo que he aprendido a lo largo de mi carrera.
-            </p>
-          </div>
-        </div>
+  <section class="wrap grid gap-10 pt-14 lg:grid-cols-12 lg:pt-24" aria-label="Presentación">
+    <div class="lg:col-span-8">
+      <p class="max-w-[38ch] text-2xl font-medium leading-snug lg:text-4xl lg:leading-tight">
+        Vivo en Mérida, Yucatán, y lo mío es el desarrollo web, sobre todo el frontend.
+      </p>
+      <div class="mt-8 grid max-w-[62ch] gap-5 text-lg leading-relaxed">
+        <p>Soy egresado de Ciencias de la Computación de la UADY y hoy trabajo como programador web en Grupo RH.</p>
+        <p>Me gusta trabajar en equipo y comunicarme con claridad. Soy curioso, disfruto aprender por mi cuenta y también enseñar: por eso creé <a class="link font-medium" href={profile.youtube} target="_blank" rel="noopener noreferrer">Amantes del Código</a>, donde comparto lo que he aprendido en mi carrera.</p>
       </div>
-      <img
-        src="/omarLogo.jpeg"
-        alt="Omar Solis"
-        loading="eager"
-        class="rounded-3xl rotate-3  mx-4 md:mx-0 "
-        width="300"
-        height="300"
-        decoding="async"
-      />
+      <p class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+        <a class="button" href="/#contacto">Escríbeme</a>
+        <a class="link py-2 text-lg font-medium" href={profile.cv} download data-barba-prevent>Descargar CV</a>
+      </p>
+    </div>
+    <img src="/omarLogo.jpeg" alt="Retrato de Omar Solís" width="460" height="460" class="w-56 rounded-[1.25rem] lg:col-span-3 lg:col-start-10 lg:w-full" />
+  </section>
+
+  <section class="wrap pt-24 lg:pt-36" aria-labelledby="tecnologias">
+    <h2 id="tecnologias" class="title text-3xl lg:text-5xl">Tecnologías con las que trabajo</h2>
+    <p class="title mt-8 max-w-[34ch] text-2xl !leading-[1.35] text-mute sm:text-3xl lg:text-[2.6rem]">{technologies.join(', ')}.</p>
+  </section>
+
+  <section class="wrap grid gap-14 pt-24 lg:grid-cols-12 lg:pt-36" aria-label="Habilidades y certificados">
+    <div class="lg:col-span-4">
+      <h2 class="title text-3xl">Habilidades</h2>
+      <ul class="mt-6 grid gap-2 text-lg">{softSkills.map((skill) => <li>{skill}</li>)}</ul>
+    </div>
+    <div class="lg:col-span-7 lg:col-start-6">
+      <h2 class="title text-3xl">Certificados</h2>
+      <ul class="mt-6">
+        {certificates.map((item) => (
+          <li class="flex flex-col gap-x-8 gap-y-1 border-t border-rule py-5 sm:flex-row sm:items-baseline sm:justify-between">
+            <div>
+              <h3 class="text-lg font-semibold leading-snug">{item.title}</h3>
+              <p class="data mt-1 text-mute">{item.issuer}, {item.date}</p>
+            </div>
+            <a class="link shrink-0 py-2 font-medium" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`Ver certificado: ${item.title}`}>Ver certificado</a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
-  <main class="mt-10">
-    <h2 class="text-center md:text-left text-4xl font-bold mb-8 text-zinc-900 dark:text-white">
-      Tecnologías con las que trabajo
-    </h2>
-    <ul class=" flex flex-wrap lg:flex-nowrap justify-center md:justify-normal  gap-5 mt-5 ">
-      {
-        tecnologias.map((t) => (
-          <li>
-            <img class="size-10" src=`/icons/${t.tecnologia}.svg` alt=`Icono de ${t.tecnologia}` title=`Icono de ${t.tecnologia}` />
-          </li>
-        ))
-      }
-    </ul>
-    <div class="mt-20">
-      <h2 class="text-center md:text-left text-4xl font-bold ">
-      Habilidades Blandas
-    </h2>
-        <ul class="flex gap-x-1 gap-y-3 mt-5 flex-wrap justify-center md:justify-normal">
-      {
-        habilidades.map((skill) => (
-        <Pill skill={skill.habilidad} />
-        ))
-      }
-    </ul>
-    </div>
-    <div class="mt-20">
-      <h2 class="text-center md:text-left text-4xl font-bold text-zinc-900 dark:text-white">
-      Certificados
-    </h2>
-    <ul class="mt-5 flex flex-col gap-3">
-      {
-        certificaciones.map(certificado => <Certificado certificado={certificado} />)
-      }
-    </ul>
-    </div>
-  </main>
 </Layout>
-
-<style>
-  main,
-  section {
-    margin: auto;
-    padding: 1rem;
-    width: 1000px;
-    max-width: calc(100% - 2rem);
-    color: white;
-    font-size: 20px;
-    line-height: 1.6;
-  }
-</style>

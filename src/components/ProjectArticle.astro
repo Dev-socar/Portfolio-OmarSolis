@@ -1,0 +1,68 @@
+---
+import Shot from './Shot.astro';
+import { repoUrls, type ProjectItem } from '@src/data/projects';
+
+interface Props { project: ProjectItem }
+const { project } = Astro.props;
+const repo = repoUrls[project.slug];
+
+const shots = project.hasPreview ? (project.screenshots ?? []) : [];
+const desktop = shots.filter((shot) => shot.viewport === 'desktop');
+const mobile = shots.find((shot) => shot.viewport === 'mobile');
+
+/** La palabra más larga nunca rebasa el ancho disponible, ni en 320 px. */
+const longest = Math.max(...project.title.split(/[\s-]/).map((word) => word.length));
+const size = `font-size:min(clamp(2.6rem, 7.6vw, 7.5rem), calc((100vw - var(--gutter) * 3.2) / ${(longest * 0.76).toFixed(2)}))`;
+
+const facts = [
+  ['Rol', project.role],
+  ['Año', project.year],
+  ['Ubicación', project.location],
+  ['Tecnologías', project.stack.join(', ')],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+---
+
+<article class="min-h-[calc(100svh-var(--header))] wrap pt-12 lg:pt-20">
+  <h1 class="display" style={size}><span data-line><span>{project.title}</span></span></h1>
+
+  <div class="mt-8 grid gap-10 lg:mt-12 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <p class="max-w-[34ch] text-2xl font-medium leading-snug lg:text-3xl">{project.summary}</p>
+      {(project.liveUrl || repo) && (
+        <p class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+          {project.liveUrl && <a class="button" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Visitar sitio</a>}
+          {repo && <a class="link py-2 text-lg font-medium" href={repo} target="_blank" rel="noopener noreferrer">Ver código en GitHub</a>}
+        </p>
+      )}
+    </div>
+    <dl class="lg:col-span-5 lg:col-start-8">
+      {facts.map(([term, value]) => (
+        <div class="grid grid-cols-[7.5rem_1fr] gap-4 border-t border-rule py-3.5 last:border-b">
+          <dt class="text-mute">{term}</dt>
+          <dd class="data text-lg">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  {desktop[0] && (
+    <div class="mt-14 grid gap-5 lg:mt-20 lg:grid-cols-12 lg:gap-8">
+      <Shot shot={desktop[0]} eager class="lg:col-span-12" />
+      {desktop[1] && <Shot shot={desktop[1]} class="lg:col-span-8" />}
+      {mobile && <Shot shot={mobile} class:list={['mx-auto w-3/5 lg:mx-0 lg:w-auto', desktop[1] ? 'lg:col-span-3 lg:col-start-10' : 'lg:col-span-3 lg:col-start-1']} />}
+    </div>
+  )}
+
+  <div class="mt-16 grid gap-14 lg:mt-28 lg:grid-cols-12">
+    <section class="lg:col-span-6">
+      <h2 class="title text-3xl lg:text-4xl">Lo más importante</h2>
+      <ul class="mt-6">
+        {project.highlights.map((item) => <li class="max-w-[56ch] border-t border-rule py-4 text-lg leading-relaxed">{item}</li>)}
+      </ul>
+    </section>
+    <section class="lg:col-span-5 lg:col-start-8">
+      <h2 class="title text-3xl lg:text-4xl">Cómo está construido</h2>
+      <p class="mt-6 max-w-[56ch] text-lg leading-relaxed">{project.architectureNotes}</p>
+    </section>
+  </div>
+</article>

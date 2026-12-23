@@ -1,12 +1,18 @@
+---
+import { profile } from '@src/data/profile';
+const links = [
+  ['GitHub', profile.github],
+  ['LinkedIn', profile.linkedin],
+  ['YouTube', profile.youtube],
+  ['TikTok', profile.tiktok],
+];
+---
 
-
-<footer class="container mt-8">
-  <div class="py-4 border-t dark:border-t-zinc-700">
-    <div
-      class="md:flex text-lg text-zinc-500 dark:text-zinc-300 prose dark:prose-invert justify-between"
-    >
-      <p>Copyright © {new Date().getFullYear()} Omar Solís.</p>
-    </div>
-  </div>
+<footer class="wrap mt-24 flex flex-col gap-4 border-t border-rule py-8 text-mute sm:flex-row sm:items-center sm:justify-between lg:mt-32">
+  <p>© {new Date().getFullYear()} Omar Solís. Mérida, Yucatán.</p>
+  <ul class="flex flex-wrap gap-x-6">
+    {links.map(([label, href]) => (
+      <li><a class="link inline-block py-2.5" href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
+    ))}
+  </ul>
 </footer>
-

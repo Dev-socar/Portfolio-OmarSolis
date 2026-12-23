@@ -1,0 +1,166 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --paper: 240 243 250;
+    --ink: 10 16 46;
+    --mute: 76 85 115;
+    --rule: 194 202 222;
+    --chalk: 242 245 252;
+    --pitch: 29 63 214;
+    --card: 245 208 0;
+    --curtain: 70 120 255; /* más vivo que --pitch para distinguirse sobre la escena */
+    --danger: 176 32 24;
+
+    --gutter: clamp(1rem, 2.6vw, 2.25rem);
+    --header: 4rem;
+    --stage-h: 0px;
+    color-scheme: light;
+  }
+  .dark {
+    --paper: 10 10 11;
+    --ink: 240 240 242;
+    --mute: 166 166 173;
+    --rule: 46 46 51;
+    --pitch: 20 43 150;
+    --danger: 255 140 128;
+    color-scheme: dark;
+  }
+
+  /* La altura del escenario persistente depende de la vista activa. */
+  html[data-stage='home'] { --stage-h: max(35rem, calc(100svh - var(--header) - var(--gutter))); }
+  html[data-stage='about'] { --stage-h: clamp(24rem, 62svh, 40rem); }
+  html[data-stage='projects'] { --stage-h: clamp(21rem, 50svh, 32rem); }
+
+  html { @apply bg-paper; scroll-padding-top: 1.5rem; }
+  body { @apply bg-paper font-sans text-ink antialiased; transition: background-color .4s, color .4s; }
+  ::selection { @apply bg-card; color: rgb(10 16 46); }
+  :focus-visible { outline: 3px solid rgb(var(--card)); outline-offset: 3px; box-shadow: 0 0 0 3px rgb(10 16 46); }
+  [data-barba='container']:focus, section:focus { outline: none; box-shadow: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  .wrap { padding-inline: calc(var(--gutter) * 1.6); max-width: 100rem; margin-inline: auto; }
+
+  /* Una sola familia; el eje de anchura separa titulares, texto y datos. */
+  .display { font-stretch: 122%; font-weight: 800; letter-spacing: -.035em; line-height: .94; }
+  .title { font-stretch: 112%; font-weight: 750; letter-spacing: -.025em; line-height: 1.04; }
+  .data { font-stretch: 84%; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; text-decoration-color: rgb(var(--ink) / .35); transition: text-decoration-color .2s; }
+  .link:hover { text-decoration-color: currentColor; }
+
+  .button { @apply inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-paper; transition: background-color .2s, color .2s, transform .15s; }
+  .button:hover { @apply bg-card; color: rgb(10 16 46); }
+  .button:active { transform: scale(.97); }
+  .button:disabled { opacity: .6; cursor: progress; }
+
+  /* --- Escenario ------------------------------------------------------- */
+  .stage { position: relative; height: var(--stage-h); margin-inline: var(--gutter); overflow: hidden; border-radius: 1.25rem; background: rgb(var(--pitch)); isolation: isolate; }
+  html[data-stage='none'] .stage { display: none; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+  .stage[data-state='ready'] canvas { opacity: 1; }
+  .stage-poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
+  .stage[data-state='fallback'] .stage-poster { display: block; }
+  .stage[data-state='fallback'] canvas { display: none; }
+
+  .hotspot { position: absolute; top: 0; left: 0; display: none; align-items: center; min-height: 2.25rem; padding-inline: .9rem; border-radius: 99px; background: rgb(var(--chalk)); color: rgb(10 16 46); font-weight: 650; font-size: .875rem; white-space: nowrap; transition: background-color .2s; }
+  .hotspot::after { content: ''; position: absolute; inset: -5px; }
+  .hotspot:hover { background: rgb(var(--card)); }
+  html[data-stage='home'] .stage[data-state='ready'] .hotspot { display: inline-flex; }
+
+  /* Texto de la vista sobre el escenario: pertenece al contenedor de Barba. */
+  .stage-copy { position: relative; z-index: 2; height: var(--stage-h); margin: calc(var(--stage-h) * -1) var(--gutter) 0; padding: clamp(1.25rem, 3vw, 3rem); color: rgb(var(--chalk)); pointer-events: none; display: flex; flex-direction: column; }
+  .stage-copy a { pointer-events: auto; }
+  .stage-copy :focus-visible { box-shadow: none; }
+
+  .hero-title { font-size: clamp(2.9rem, 6vw, 7rem); }
+  /* Pantallas bajas: la escena se encoge con la altura, y el texto debe hacerlo también. */
+  @media (min-width: 1024px) and (max-height: 880px) {
+    .hero-title { font-size: min(6vw, max(3.4rem, 9.4svh)); }
+    .stage-copy .hero-lead { margin-top: .75rem; max-width: 32ch; font-size: 1.1875rem; }
+  }
+
+  .tile { display: block; width: clamp(5.5rem, min(8.6vw, 13svh), 9rem); }
+  .tile img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: .75rem; border: 2px solid rgb(var(--chalk)); transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .2s; }
+  .tile:hover img { transform: translateY(-6px); border-color: rgb(var(--card)); }
+
+  [data-line] { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+  [data-line] > span { display: block; }
+
+  /* --- Capturas -------------------------------------------------------- */
+  .shot { display: block; overflow: hidden; border-radius: .9rem; border: 1px solid rgb(var(--rule)); background: rgb(var(--rule)); }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  /* --- Índice de proyectos --------------------------------------------- */
+  .row { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1.5rem; align-items: baseline; padding-block: 1.35rem; border-top: 1px solid rgb(var(--rule)); }
+  .row-title { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  @media (min-width: 1024px) {
+    .row { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) 7rem 4rem; }
+  }
+  @media (hover: hover) {
+    .row-list:hover .row:not(:hover) { opacity: .42; }
+    .row { transition: opacity .2s; }
+    .row:hover .row-title { transform: translateX(.6rem); }
+  }
+  .float { position: fixed; top: 0; left: 0; z-index: 30; width: 24rem; visibility: hidden; opacity: 0; pointer-events: none; }
+
+  /* En las fichas el final del scroll lleva al siguiente proyecto. */
+  body:has([data-barba-namespace='project']) > footer { display: none; }
+
+  /* --- Interruptor sol / luna ------------------------------------------ */
+  .switch { position: relative; flex: none; width: 4rem; height: 2.125rem; border-radius: 99px; background: rgb(142 190 255); overflow: visible; transition: background-color .5s; }
+  .switch::after { content: ''; position: absolute; inset: -6px 0; }
+  .switch-knob { position: absolute; top: .1875rem; left: .1875rem; width: 1.75rem; height: 1.75rem; transition: transform .6s cubic-bezier(.5, 1.5, .5, 1); }
+  .switch-knob svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .switch-rays { stroke: rgb(var(--card)); stroke-width: 2.4; stroke-linecap: round; transform-origin: 12px 12px; transition: transform .6s, opacity .3s; }
+  .switch-disc { fill: rgb(var(--card)); transform-origin: 12px 12px; transform: scale(.68); transition: transform .5s, fill .4s; }
+  .switch-bite { transform: translate(14px, -10px); transition: transform .55s; }
+  /* En oscuro, el sol espera encendido en el lado libre: es lo que se va a activar. */
+  .switch-sun { position: absolute; top: .3125rem; left: .3125rem; width: 1.5rem; height: 1.5rem; fill: rgb(var(--card)); stroke: rgb(var(--card)); stroke-width: 2.4; stroke-linecap: round; opacity: 0; transform: rotate(-90deg) scale(.4); transition: opacity .4s, transform .5s; }
+  .switch-clouds { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgb(242 245 252); transition: opacity .3s, transform .5s; }
+  .dark .switch { background: rgb(58 58 66); }
+  .dark .switch-knob { transform: translateX(1.875rem); }
+  @media (max-width: 359px) {
+    .switch { width: 3.125rem; }
+    .switch-sun { left: .1875rem; width: 1.125rem; height: 1.125rem; top: .5rem; }
+    .dark .switch-knob { transform: translateX(1rem); }
+  }
+  .dark .switch-rays { transform: rotate(120deg) scale(.3); opacity: 0; }
+  .dark .switch-disc { transform: scale(1); fill: rgb(242 245 252); }
+  .dark .switch-bite { transform: none; }
+  .dark .switch-sun { opacity: 1; transform: none; }
+  .dark .switch:hover .switch-sun { transform: rotate(45deg) scale(1.08); }
+  .dark .switch-clouds { opacity: 0; transform: translateY(8px); }
+
+  /* --- Formulario ------------------------------------------------------ */
+  .field { display: grid; gap: .4rem; }
+  .field label { font-weight: 600; }
+  .field :is(input, select, textarea) { width: 100%; min-height: 3.25rem; padding: .75rem 1rem; border-radius: .7rem; border: 1.5px solid rgb(var(--mute)); background: transparent; color: inherit; font-size: 1.0625rem; }
+  .field :is(input, select, textarea):hover { border-color: rgb(var(--ink)); }
+  .field select option { background: rgb(var(--paper)); color: rgb(var(--ink)); }
+  .field textarea { min-height: 9rem; resize: vertical; }
+  .field [aria-invalid='true'] { border-color: rgb(var(--danger)); }
+  .field-error { color: rgb(var(--danger)); font-size: .9375rem; }
+  .field-error:empty { display: none; }
+  [data-form-status][data-state='error'] { color: rgb(var(--danger)); }
+
+  /* --- Transición ------------------------------------------------------ */
+  .overlay { position: fixed; inset: 0; z-index: 90; display: flex; visibility: hidden; }
+  .overlay i { flex: 1; margin-right: -1px; background: rgb(var(--curtain)); transform: scaleY(0); }
+}
+
+/* El círculo revela la página nueva ya terminada; solo el interruptor sigue animándose. */
+.theme-switching *:not(.switch, .switch *), .theme-switching body { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}

@@ -1,0 +1,15 @@
+---
+import type { ProjectScreenshot } from '@src/data/projects';
+interface Props {
+  shot: ProjectScreenshot;
+  eager?: boolean;
+  class?: string;
+}
+const { shot, eager = false, class: className } = Astro.props;
+const [width, height] = shot.viewport === 'desktop' ? [1440, 900] : [640, 1385];
+---
+
+<figure class={className} data-reveal>
+  <span class="shot"><img src={shot.src} alt={shot.alt} {width} {height} loading={eager ? 'eager' : 'lazy'} decoding="async" /></span>
+  {shot.caption && <figcaption class="mt-2 text-mute">{shot.caption}</figcaption>}
+</figure>

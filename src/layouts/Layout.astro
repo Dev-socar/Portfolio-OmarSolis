@@ -1,141 +1,104 @@
 ---
-
-import { ClientRouter } from 'astro:transitions';
-import Header from "../components/Header.astro";
-import Footer from "@src/components/Footer.astro";
+import '../styles/global.css';
+import Header from '@src/components/Header.astro';
+import Footer from '@src/components/Footer.astro';
+import Stage from '@src/components/Stage.astro';
+import { profile } from '@src/data/profile';
 
 interface Props {
   title: string;
-  description?: string;
-  image?: string;
-  keywords?: string;
+  description: string;
+  /** Vista que monta src/app/views.ts */
+  namespace: 'home' | 'projects' | 'project' | 'about' | 'plain';
+  /** Encuadre del escenario 3D; "none" lo oculta y lo pausa. */
+  stage?: 'home' | 'projects' | 'about' | 'none';
+  image?: { src: string; width: number; height: number; alt: string };
+  noindex?: boolean;
 }
 
 const {
   title,
   description,
-  image,
-  keywords: kwProp,
+  namespace,
+  stage = 'none',
+  image = { src: '/og.jpg', width: 1200, height: 630, alt: 'Omar Solís en su estudio, en versión 3D' },
+  noindex = false,
 } = Astro.props;
 
-const defaultDescription =
-  "Desarrollador web frontend en Mérida, Yucatán, con enfoque en interfaces modernas, trabajo colaborativo y aprendizaje continuo.";
-const metaDescription = description ?? defaultDescription;
-const metaKeywords =
-  kwProp ??
-  "Desarrollador web, frontend, Mérida, Yucatán, portfolio, proyectos, Omar Solís";
-
-const site = Astro.site ?? "https://omarsolisdev.com";
+const site = Astro.site ?? new URL('https://omarsolisdev.com');
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogTitle = title;
-const ogDescription = metaDescription;
-const ogUrl = canonical;
-const ogImage = new URL(image ?? "/omarLogo.jpeg", site).href;
+const ogImage = new URL(image.src, site).href;
 
-// Schema.org structured data
 const schema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-
-"worksFor": {
-  "@type": "Organization",
-  "name": "Freelance"
-},
-"areaServed": {
-  "@type": "Place",
-  "name": "Mérida, Yucatán"
-},
-  name: "Omar Solís",
-  url: site,
-  sameAs: [
-    "https://www.linkedin.com/in/omar-fernando-solis/",
-    "https://www.youtube.com/@AmantesDelCodigo",
-    "https://www.tiktok.com/@omar_solis_dev",
-  ],
-  jobTitle: "Desarrollador Web Frontend",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Mérida",
-    addressRegion: "Yucatán",
-    addressCountry: "MX",
-  },
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: site.href,
+  image: new URL('/omarLogo.jpeg', site).href,
+  jobTitle: 'Desarrollador web',
+  worksFor: { '@type': 'Organization', name: 'Grupo RH' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Yucatán' },
+  sameAs: [profile.linkedin, profile.github, profile.youtube, profile.tiktok],
+  address: { '@type': 'PostalAddress', addressLocality: 'Mérida', addressRegion: 'Yucatán', addressCountry: 'MX' },
 };
-
-const keywords = metaKeywords;
 ---
+
 <!doctype html>
-<html lang="es">
+<html lang="es-MX" data-stage={stage}>
   <head>
     <meta charset="UTF-8" />
-    <!-- basic SEO -->
-    <meta name="description" content={metaDescription} />
-    <meta name="keywords" content={keywords} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Omar Solís" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="robots" content="index, follow" />
-    <link rel="icon" type="image/jpeg" href="/omarLogo.jpeg" />
-    
-    <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#ffffff" />
-    <meta property="og:site_name" content="Omar Solís Dev" />
-
-      <link rel="sitemap" href="/sitemap-index.xml" />
-
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-    <!-- Open Graph -->
-    <meta property="og:title" content={ogTitle} />
-    <meta property="og:description" content={ogDescription} />
+    <meta property="og:site_name" content="Omar Solís" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={ogUrl} />
-    <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="es_MX" />
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitle} />
-    <meta name="twitter:description" content={ogDescription} />
-    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" type="image/jpeg" href="/omarLogo.jpeg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <title>{title}</title>
-    <ClientRouter />
+    <!-- data-head: src/app/head.ts sustituye estos nodos en cada navegación de Barba -->
+    <title data-head>{title}</title>
+    <meta data-head name="description" content={description} />
+    <meta data-head name="robots" content={noindex ? 'noindex' : 'index, follow'} />
+    <link data-head rel="canonical" href={canonical} />
+    <meta data-head property="og:title" content={title} />
+    <meta data-head property="og:description" content={description} />
+    <meta data-head property="og:url" content={canonical} />
+    <meta data-head property="og:image" content={ogImage} />
+    <meta data-head property="og:image:width" content={String(image.width)} />
+    <meta data-head property="og:image:height" content={String(image.height)} />
+    <meta data-head property="og:image:alt" content={image.alt} />
+    <meta data-head name="twitter:title" content={title} />
+    <meta data-head name="twitter:description" content={description} />
+    <meta data-head name="twitter:image" content={ogImage} />
+    <script data-head type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
 
-    <!-- Schema.org JSON‑LD -->
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
-
-<script type="text/javascript"
-        src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
-</script>
-<script type="text/javascript">
-   (function(){
-      emailjs.init({
-        publicKey: "G8rbfsBtHKz9un_zw",
-      });
-   })();
-</script>
+    <script is:inline>
+      // Antes del primer pintado: manda la elección guardada; si no hay, la del sistema.
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme-choice'); } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
   </head>
-  <body
-    class="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 pt-16 sm:pt-0"
-  >
+  <body data-barba="wrapper">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper">Ir al contenido</a>
     <Header />
-    <div class="py-8 min-h-[calc(100vh-160px)]">
+    <Stage />
+    <main id="contenido" tabindex="-1" data-barba="container" data-barba-namespace={namespace} data-stage-view={stage}>
       <slot />
-    </div>
+    </main>
     <Footer />
+
+    <div class="overlay" data-overlay aria-hidden="true">
+      {Array.from({ length: 20 }, () => <i />)}
+    </div>
+    <p class="sr-only" role="status" data-route-status></p>
+
+    <script>
+      import '../app/main';
+    </script>
   </body>
 </html>
-
-<script>
-
-import { setupAos } from "../js/setupAos";
-  setupAos();
-
-  document.addEventListener("DOMContentLoaded", setupAos);
-  document.addEventListener("astro:page-load", setupAos);
-</script>
-
-<style is:global>
-  .time-line-container > div:last-child .education__time > .education__line {
-    display: none;
-  }
-</style>

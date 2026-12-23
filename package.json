@@ -13,9 +13,16 @@
     "@astrojs/check": "^0.9.4",
     "@astrojs/sitemap": "^3.7.0",
     "@astrojs/tailwind": "^5.1.2",
-    "aos": "^2.3.4",
+    "@barba/core": "^2.10.3",
+    "@emailjs/browser": "^5.0.3",
+    "@fontsource-variable/archivo": "^5.3.1",
     "astro": "^5.17.1",
+    "gsap": "^3.15.1",
     "tailwindcss": "^3.4.14",
+    "three": "^0.188.0",
     "typescript": "^5.6.3"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
   }
 }
