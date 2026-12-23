@@ -1,4 +1,6 @@
 ---
+import Logo from '@src/components/Logo.astro';
+
 const path = Astro.url.pathname;
 const links = [
   { href: '/proyectos/', label: 'Proyectos' },
@@ -7,7 +9,10 @@ const links = [
 ---
 
 <header class="flex h-[var(--header)] items-center justify-between gap-3 max-[339px]:gap-1.5 px-[var(--gutter)]">
-  <a href="/" class="title -my-2 whitespace-nowrap py-2 text-lg max-[399px]:text-base sm:text-xl">Omar Solís</a>
+  <a href="/" class="title -my-1 flex items-center gap-2.5 whitespace-nowrap py-1 sm:text-xl">
+    <Logo class="size-9" />
+    <span class="sr-only sm:not-sr-only">Omar Solís</span>
+  </a>
   <nav aria-label="Principal" class="flex items-center gap-1 text-[.9375rem] font-medium max-[399px]:gap-0 max-[399px]:text-sm sm:gap-3 sm:text-base">
     {
       links.map(({ href, label }) => (
