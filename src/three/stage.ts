@@ -91,7 +91,8 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
   sun.position.set(-3.2, 5.5, 5);
   sun.target.position.set(1, 0.6, -0.4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1536, 1536);
+  const shadowSize = matchMedia('(pointer: coarse)').matches ? 1024 : 1536;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -4, right: 4.5, top: 3.5, bottom: -3.5, near: 1, far: 14 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;

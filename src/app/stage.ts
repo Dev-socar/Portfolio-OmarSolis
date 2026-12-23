@@ -16,7 +16,23 @@ function fallback() {
   host().dataset.state = 'fallback';
 }
 
+/**
+ * En móvil Three.js espera a que la página termine de cargar, para no competir por la red
+ * con texto, fuentes e imágenes. Mientras tanto se ve el póster (.stage::before).
+ */
+async function pageSettled() {
+  if (!matchMedia('(max-width: 1023px)').matches) return;
+  if (document.readyState !== 'complete') {
+    await new Promise((resolve) => addEventListener('load', resolve, { once: true }));
+  }
+  await new Promise<void>((resolve) => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 1500 });
+    else setTimeout(resolve, 200);
+  });
+}
+
 async function load() {
+  await pageSettled();
   const { createStage } = await import('../three/stage');
   handle = createStage({ host: host(), dark: isDark(), reducedMotion: reducedMotion(), onLost: fallback });
   host().dataset.state = 'ready';

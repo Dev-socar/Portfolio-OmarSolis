@@ -1,3 +1,5 @@
+import { confetti } from './confetti';
+
 const PUBLIC_KEY = 'G8rbfsBtHKz9un_zw';
 const SERVICE_ID = 'service_w6go0rb';
 const TEMPLATE_ID = 'template_bvkb7fl';
@@ -64,6 +66,8 @@ export function setupContactForm(root: HTMLElement, signal: AbortSignal) {
       } finally {
         submit.disabled = false;
       }
+      // Fuera del try: un fallo del confeti no debe anunciarse como error de envío.
+      if (status.dataset.state === 'ok' && !signal.aborted) confetti(submit);
     },
     { signal },
   );

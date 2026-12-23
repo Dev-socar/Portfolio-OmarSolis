@@ -3,7 +3,8 @@ import { reducedMotion } from './env';
 
 /** Transición de ecualizador. Vive fuera del contenedor de Barba, así que nunca se desmonta. */
 const root = () => document.querySelector<HTMLElement>('[data-overlay]')!;
-const bars = () => root().querySelectorAll<HTMLElement>('i');
+/** Solo las visibles: en móvil el CSS deja 5, y el escalonado debe calcularse sobre ellas. */
+const bars = () => [...root().querySelectorAll<HTMLElement>('i')].filter((bar) => bar.offsetWidth > 0);
 
 export async function cover() {
   const el = root();

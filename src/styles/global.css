@@ -62,13 +62,21 @@
   .button:disabled { opacity: .6; cursor: progress; }
 
   /* --- Escenario ------------------------------------------------------- */
-  .stage { position: relative; height: var(--stage-h); margin-inline: var(--gutter); overflow: hidden; border-radius: 1.25rem; background: rgb(var(--pitch)); isolation: isolate; }
+  .stage { position: relative; height: var(--stage-h); margin-inline: var(--gutter); overflow: hidden; border-radius: 1.25rem; background: rgb(var(--pitch)); isolation: isolate; container-type: size; }
   html[data-stage='none'] .stage { display: none; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
   .stage[data-state='ready'] canvas { opacity: 1; }
   .stage-poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
   .stage[data-state='fallback'] .stage-poster { display: block; }
   .stage[data-state='fallback'] canvas { display: none; }
+
+  /* Póster vertical de la portada mientras llega Three.js. Repite el encuadre "tall" de
+     src/three/stage.ts (caja 2.55 x 4.6): la imagen cubre 1.8 x 1.25 veces esa caja.
+     Si cambia la escena o ese encuadre, hay que volver a capturarlo. */
+  @container (max-aspect-ratio: 999/1000) {
+    html[data-stage='home'] .stage::before { content: ''; position: absolute; top: 50%; left: 50%; width: calc(1.8 * min(100cqw, 100cqh * 2.55 / 4.6)); aspect-ratio: 4.59 / 5.75; transform: translate(-50%, -50%); background: url('/stage-poster-mobile.webp') center / 100% 100%; }
+    html.dark[data-stage='home'] .stage::before { background-image: url('/stage-poster-mobile-dark.webp'); }
+  }
 
   .hotspot { position: absolute; top: 0; left: 0; display: none; align-items: center; min-height: 2.25rem; padding-inline: .9rem; border-radius: 99px; background: rgb(var(--chalk)); color: rgb(10 16 46); font-weight: 650; font-size: .875rem; white-space: nowrap; transition: background-color .2s; }
   .hotspot::after { content: ''; position: absolute; inset: -5px; }
@@ -127,7 +135,7 @@
   .switch-clouds { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgb(242 245 252); transition: opacity .3s, transform .5s; }
   .dark .switch { background: rgb(58 58 66); }
   .dark .switch-knob { transform: translateX(1.875rem); }
-  @media (max-width: 359px) {
+  @media (max-width: 399px) {
     .switch { width: 3.125rem; }
     .switch-sun { left: .1875rem; width: 1.125rem; height: 1.125rem; top: .5rem; }
     .dark .switch-knob { transform: translateX(1rem); }
@@ -154,6 +162,7 @@
   /* --- Transición ------------------------------------------------------ */
   .overlay { position: fixed; inset: 0; z-index: 90; display: flex; visibility: hidden; }
   .overlay i { flex: 1; margin-right: -1px; background: rgb(var(--curtain)); transform: scaleY(0); }
+  @media (max-width: 767px) { .overlay i:nth-child(n + 6) { display: none; } }
 }
 
 /* El círculo revela la página nueva ya terminada; solo el interruptor sigue animándose. */

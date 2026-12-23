@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import Header from '@src/components/Header.astro';
 import Footer from '@src/components/Footer.astro';
 import Stage from '@src/components/Stage.astro';
@@ -53,6 +54,7 @@ const schema = {
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_MX" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/jpeg" href="/omarLogo.jpeg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
