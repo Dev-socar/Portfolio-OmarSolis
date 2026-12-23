@@ -53,7 +53,7 @@ const shots: Record<Exclude<StageView, 'none'>, { wide: Shot; tall: Shot }> = {
 
 /** Dónde cuelgan los discos en cada encuadre, para no quedar detrás del texto. */
 const walls: Record<Exclude<StageView, 'none'>, Record<'wide' | 'tall', [x: number, y: number, scale: number]>> = {
-  home: { wide: [-1.47, 0.86, 0.84], tall: [0.31, 2.46, 0.8] },
+  home: { wide: [-1.47, 0.86, 0.84], tall: [0.17, 2.3, 0.64] },
   about: { wide: [-1.95, 1.85, 1], tall: [0, 2.3, 1] },
   projects: { wide: [-1.9, 1.85, 1], tall: [0, 2.3, 1] },
 };
