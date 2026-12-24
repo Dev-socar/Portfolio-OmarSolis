@@ -26,7 +26,7 @@ const featured = featuredSlugs.map(getProject);
       {featured.map((project) => (
         <li>
           <a class="tile" href={`/proyectos/${project.slug}/`}>
-            <img src={project.screenshots![0].src} alt="" width="1440" height="900" loading="lazy" />
+            <img src={project.screenshots![0].src.replace('.webp', '-thumb.webp')} alt="" width="360" height="225" loading="lazy" />
             <span class="data mt-2 block text-[.9375rem] leading-tight">{project.title}</span>
           </a>
         </li>

@@ -16,26 +16,33 @@ function fallback() {
   host().dataset.state = 'fallback';
 }
 
+const INTENT = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'] as const;
+
 /**
- * En móvil Three.js espera a que la página termine de cargar, para no competir por la red
- * con texto, fuentes e imágenes. Mientras tanto se ve el póster (.stage::before).
+ * Three.js y la GPU cuestan demasiado para la carga inicial: hasta la primera interacción
+ * se ve el póster de la vista (.stage::before), que repite el mismo encuadre.
  */
-async function pageSettled() {
-  if (!matchMedia('(max-width: 1023px)').matches) return;
-  if (document.readyState !== 'complete') {
-    await new Promise((resolve) => addEventListener('load', resolve, { once: true }));
-  }
-  await new Promise<void>((resolve) => {
-    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 1500 });
-    else setTimeout(resolve, 200);
+const firstIntent = new Promise<void>((resolve) => {
+  const go = () => {
+    INTENT.forEach((type) => removeEventListener(type, go));
+    resolve();
+  };
+  INTENT.forEach((type) => addEventListener(type, go, { passive: true }));
+});
+
+/** Cede el hilo principal para que el toque o el scroll en curso no se traben. */
+const breathe = () =>
+  new Promise<void>((resolve) => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 600 });
+    else setTimeout(resolve, 50);
   });
-}
 
 async function load() {
-  await pageSettled();
+  await firstIntent;
   const { createStage } = await import('../three/stage');
+  await breathe();
   handle = createStage({ host: host(), dark: isDark(), reducedMotion: reducedMotion(), onLost: fallback });
-  host().dataset.state = 'ready';
+  await handle.warmUp();
 }
 
 export function showStage(view: string, immediate = false) {
@@ -44,6 +51,7 @@ export function showStage(view: string, immediate = false) {
     loading ??= load().catch(fallback).then(() => {
       // La ruta pudo cambiar mientras se descargaba el módulo.
       handle?.setView(document.documentElement.dataset.stage as StageView, true);
+      if (handle) host().dataset.state = 'ready';
     });
     return;
   }

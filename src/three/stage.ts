@@ -8,6 +8,8 @@ import { createRoom } from './room';
 export type StageView = 'home' | 'about' | 'projects' | 'none';
 
 export interface StageHandle {
+  /** Compila los shaders sin bloquear. Hasta que termina no se dibuja nada. */
+  warmUp(): Promise<void>;
   setView(view: StageView, immediate?: boolean): void;
   setTheme(dark: boolean, immediate?: boolean): void;
   kick(): void;
@@ -109,6 +111,7 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
   let view: StageView = 'none';
   let visible = true;
   let disposed = false;
+  let warm = false;
   let frame = 0;
   let previous = 0;
   let elapsed = 0;
@@ -163,7 +166,7 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
 
   const headPosition = new THREE.Vector3();
   function render(delta: number) {
-    if (disposed || !host.clientWidth) return;
+    if (disposed || !warm || !host.clientWidth) return;
     const ease = 1 - Math.exp(-delta * 4);
     parallax.x += (pointer.x - parallax.x) * ease;
     parallax.y += (pointer.y - parallax.y) * ease;
@@ -183,7 +186,7 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
     if (view === 'home') placeLabels(host.clientWidth, host.clientHeight);
   }
 
-  const shouldRun = () => !disposed && !reducedMotion && visible && !document.hidden && view !== 'none';
+  const shouldRun = () => !disposed && warm && !reducedMotion && visible && !document.hidden && view !== 'none';
   function tick(now: number) {
     frame = 0;
     if (!shouldRun()) return;
@@ -230,13 +233,18 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
   }
 
   // --- API -----------------------------------------------------------------
+  async function warmUp() {
+    await renderer.compileAsync(scene, camera);
+    warm = true;
+  }
+
   function setView(next: StageView, immediate = false) {
     const from = view;
     view = next;
     if (next === 'none') return;
     resize();
     aim(immediate || from === 'none');
-    if (next === 'projects') omar.setPose('present', reducedMotion);
+    if (next === 'projects') omar.setPose('present', immediate || reducedMotion);
     else if (next === 'home' && !reducedMotion) omar.wave();
     else omar.setPose('idle', reducedMotion);
     wake();
@@ -360,5 +368,5 @@ export function createStage({ host, dark, reducedMotion, onLost }: Options): Sta
 
   setTheme(dark, true);
   if (import.meta.env.DEV) Object.assign(window, { __stage: { renderer, scene, dispose, get running() { return frame !== 0; } } });
-  return { setView, setTheme, kick, greet, dispose };
+  return { warmUp, setView, setTheme, kick, greet, dispose };
 }

@@ -66,16 +66,33 @@
   html[data-stage='none'] .stage { display: none; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
   .stage[data-state='ready'] canvas { opacity: 1; }
-  .stage-poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
-  .stage[data-state='fallback'] .stage-poster { display: block; }
   .stage[data-state='fallback'] canvas { display: none; }
 
-  /* Póster vertical de la portada mientras llega Three.js. Repite el encuadre "tall" de
-     src/three/stage.ts (caja 2.55 x 4.6): la imagen cubre 1.8 x 1.25 veces esa caja.
-     Si cambia la escena o ese encuadre, hay que volver a capturarlo. */
+  /* Póster de cada vista mientras llega Three.js, o si no hay WebGL. Repite los encuadres
+     "wide" y "tall" de src/three/stage.ts: --shot es la caja que debe caber y --poster lo que
+     abarca la imagen, en las mismas unidades. Si cambia la escena o un encuadre, hay que
+     volver a capturar public/stage/. */
+  .stage::before { content: ''; position: absolute; top: 50%; left: 50%; width: calc(var(--poster-w) / var(--shot-w) * min(100cqw, 100cqh * var(--shot-w) / var(--shot-h))); aspect-ratio: var(--poster-w) / var(--poster-h); transform: translate(-50%, -50%); background: var(--poster) center / 100% 100%; }
+  html[data-stage='home'] .stage::before { --shot-w: 5.5; --shot-h: 3.45; --poster-w: 9.075; --poster-h: 5.52; --poster: url('/stage/home-wide-light.webp'); }
+  html.dark[data-stage='home'] .stage::before { --poster: url('/stage/home-wide-dark.webp'); }
+  html[data-stage='about'] .stage::before { --shot-w: 2.6; --shot-h: 1.62; --poster-w: 5.2; --poster-h: 2.592; --poster: url('/stage/about-wide-light.webp'); }
+  html.dark[data-stage='about'] .stage::before { --poster: url('/stage/about-wide-dark.webp'); }
+  html[data-stage='projects'] .stage::before { --shot-w: 5; --shot-h: 2.3; --poster-w: 9; --poster-h: 5.014; --poster: url('/stage/projects-wide-light.webp'); }
+  html.dark[data-stage='projects'] .stage::before { --poster: url('/stage/projects-wide-dark.webp'); }
+  /* Casi cuadrado: la cámara se aleja para que quepa el ancho y cambia la perspectiva. */
+  @container (max-aspect-ratio: 3/2) {
+    html[data-stage='about'] .stage::before { --poster-w: 2.6; --poster-h: 2.626; --poster: url('/stage/about-mid-light.webp'); }
+    html.dark[data-stage='about'] .stage::before { --poster: url('/stage/about-mid-dark.webp'); }
+    html[data-stage='projects'] .stage::before { --poster-w: 5; --poster-h: 5.05; --poster: url('/stage/projects-mid-light.webp'); }
+    html.dark[data-stage='projects'] .stage::before { --poster: url('/stage/projects-mid-dark.webp'); }
+  }
   @container (max-aspect-ratio: 999/1000) {
-    html[data-stage='home'] .stage::before { content: ''; position: absolute; top: 50%; left: 50%; width: calc(1.8 * min(100cqw, 100cqh * 2.55 / 4.6)); aspect-ratio: 4.59 / 5.75; transform: translate(-50%, -50%); background: url('/stage-poster-mobile.webp') center / 100% 100%; }
-    html.dark[data-stage='home'] .stage::before { background-image: url('/stage-poster-mobile-dark.webp'); }
+    html[data-stage='home'] .stage::before { --shot-w: 2.55; --shot-h: 4.6; --poster-w: 4.59; --poster-h: 5.75; --poster: url('/stage/home-tall-light.webp'); }
+    html.dark[data-stage='home'] .stage::before { --poster: url('/stage/home-tall-dark.webp'); }
+    html[data-stage='about'] .stage::before { --shot-w: 1.25; --shot-h: 1.75; --poster-w: 1.75; --poster-h: 2.1; --poster: url('/stage/about-tall-light.webp'); }
+    html.dark[data-stage='about'] .stage::before { --poster: url('/stage/about-tall-dark.webp'); }
+    html[data-stage='projects'] .stage::before { --shot-w: 2.1; --shot-h: 2.1; --poster-w: 2.1; --poster-h: 2.625; --poster: url('/stage/projects-tall-light.webp'); }
+    html.dark[data-stage='projects'] .stage::before { --poster: url('/stage/projects-tall-dark.webp'); }
   }
 
   .hotspot { position: absolute; top: 0; left: 0; display: none; align-items: center; min-height: 2.25rem; padding-inline: .9rem; border-radius: 99px; background: rgb(var(--chalk)); color: rgb(10 16 46); font-weight: 650; font-size: .875rem; white-space: nowrap; transition: background-color .2s; }
